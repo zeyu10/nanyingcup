@@ -214,8 +214,7 @@ define(function (require, exports, module) {
     return {
       event: {
         name: trim(event.name) || '南萤杯国际华语辩论赛',
-        stage: trim(event.stage) || '小组赛',
-        sponsor: trim(event.sponsor) || 'Yellow Duck Capital Sdn. Bhd'
+        stage: trim(event.stage) || '小组赛'
       },
       teams: teams,
       groups: groups,
@@ -534,16 +533,7 @@ define(function (require, exports, module) {
   }
 
   function eventTitleText() {
-    var name = trim(data.event.name);
-    var sponsor = trim(data.event.sponsor);
-    if (!sponsor || name.indexOf(sponsor) !== -1) {
-      return name;
-    }
-    var match = name.match(/^(\d{4})\s+(.+)$/);
-    if (match) {
-      return match[1] + ' ' + sponsor + ' ' + match[2];
-    }
-    return sponsor + ' ' + name;
+    return trim(data.event.name);
   }
 
   function wrapSideHeading(heading, side) {
@@ -1408,7 +1398,7 @@ define(function (require, exports, module) {
     lines.push(' * 这是网页唯一的数据来源，可直接用记事本 / VS Code / 任意文本编辑器修改。');
     lines.push(' *');
     lines.push(' * 修改说明：');
-    lines.push(' * 1. event：赛事名称、阶段、赞助商。');
+    lines.push(' * 1. event：赛事名称、阶段。');
     lines.push(' * 2. teams：参赛位与学校的对应关系。');
     lines.push(' *    - code    参赛位编号，必须与 groups[].teamCodes 中的编号一致');
     lines.push(' *    - school  学校名称；未确定时填写 "待定"');
@@ -1428,8 +1418,7 @@ define(function (require, exports, module) {
     lines.push('window.TOURNAMENT_DATA = {');
     lines.push('  event: {');
     lines.push('    name: ' + JSON.stringify(value.event.name) + ',');
-    lines.push('    stage: ' + JSON.stringify(value.event.stage) + ',');
-    lines.push('    sponsor: ' + JSON.stringify(value.event.sponsor));
+    lines.push('    stage: ' + JSON.stringify(value.event.stage));
     lines.push('  },');
     lines.push('  teams: [');
 

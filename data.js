@@ -4,7 +4,7 @@
  * 这是网页唯一的数据来源，可直接用记事本 / VS Code / 任意文本编辑器修改。
  *
  * 修改说明：
- * 1. event：赛事名称、阶段、赞助商。
+ * 1. event：赛事名称、阶段。
  * 2. teams：参赛位与学校的对应关系。
  *    - code    参赛位编号，必须与 groups[].teamCodes 中的编号一致
  *    - school  学校名称；未确定时填写 "待定"
@@ -26,8 +26,7 @@
 window.TOURNAMENT_DATA = {
   event: {
     name: "2026 南萤杯国际华语辩论赛",
-    stage: "小组赛",
-    sponsor: "赞助商"
+    stage: "小组赛"
   },
   teams: [
     { code: "A1", school: "博特拉大学", logo: "博特拉大学.png" },

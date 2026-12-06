@@ -350,6 +350,84 @@ define(function(require,exports,module){
         return minuite+" : "+ second;
     }
 //------------------------------------For first round----------------------------------------------------------
+    function resetSideTotalEditor6($editor) {
+      $editor.find('.setTotalBtn6').show();
+      $editor.find('.totalTimeInput6, .confirmTotalBtn6, .cancelTotalBtn6').hide();
+    }
+
+    function applySideTotal6($editor, total) {
+      var inputId = $editor.attr('data-input');
+      var resetId = $editor.attr('data-reset');
+      var totalInputId = $editor.attr('data-total-input');
+      var totalResetId = $editor.attr('data-total-reset');
+      var popupInputId = $("#timePopUp").attr("input");
+      var popupForThisSide = popupInputId === inputId;
+
+      if (popupForThisSide) {
+        $("#stopBtn6_8").click();
+      }
+
+      $("#" + inputId).val(total);
+      $("#" + resetId).click();
+      if (totalInputId) {
+        $("#" + totalInputId).val(total);
+      }
+      if (totalResetId) {
+        $("#" + totalResetId).click();
+      }
+
+      if (popupForThisSide) {
+        $("#input6_0").val(total);
+        $("#timedown6_0").html(sencondToTimer(total));
+      }
+    }
+
+    $(".setTotalBtn6").on('click', function() {
+      var $editor = $(this).closest('.total-time-editor6');
+      var inputId = $editor.attr('data-input');
+      var current = parseInt($("#" + inputId).val(), 10);
+
+      if (!(current > 0)) {
+        current = 360;
+      }
+
+      $('.total-time-editor6').not($editor).each(function() {
+        resetSideTotalEditor6($(this));
+      });
+
+      $editor.find('.totalTimeInput6').val(current);
+      $(this).hide();
+      $editor.find('.totalTimeInput6, .confirmTotalBtn6, .cancelTotalBtn6').show();
+      $editor.find('.totalTimeInput6').focus().select();
+    });
+
+    $(".totalTimeInput6").on('keydown', function(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        $(this).closest('.total-time-editor6').find('.confirmTotalBtn6').click();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        $(this).closest('.total-time-editor6').find('.cancelTotalBtn6').click();
+      }
+    });
+
+    $(".confirmTotalBtn6").on('click', function() {
+      var $editor = $(this).closest('.total-time-editor6');
+      var total = parseInt($editor.find('.totalTimeInput6').val(), 10);
+
+      if (!(total > 0)) {
+        $editor.find('.totalTimeInput6').focus().select();
+        return;
+      }
+
+      applySideTotal6($editor, total);
+      resetSideTotalEditor6($editor);
+    });
+
+    $(".cancelTotalBtn6").on('click', function() {
+      resetSideTotalEditor6($(this).closest('.total-time-editor6'));
+    });
+
     $(".popUpBtn6").on("click", function() {
       var temp = $(this).prev("h1");
       $("#timePopUpText2").html(temp.prev("h3").text() + "本轮时间");
