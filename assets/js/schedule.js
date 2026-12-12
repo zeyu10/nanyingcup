@@ -9,31 +9,15 @@ define(function (require, exports, module) {
   var KNOWN_LOGOS = [
     '上海交通大学.webp',
     '上海健康医学院.webp',
-    '中国人民大学.webp',
     '中国海洋大学.webp',
-    '中山大学.webp',
     '北京工业大学.webp',
     '北京林业大学.webp',
-    '华东师范大学.webp',
-    '厦门大学.webp',
-    '厦门大学马来西亚分校.webp',
-    '四川大学.webp',
-    '武汉大学.webp',
-    '浙江大学.webp',
-    '浙江理工大学.webp',
-    '湖南大学.jpg',
-    '重庆大学.webp',
-    '博特拉大学.png',
-    '悉尼大学.png',
-    '新南威尔士大学.webp',
-    '新加坡国立大学.png',
-    '马来亚大学.png',
-    '杜伦大学.png',
     '台北科技大学.png',
     '墨尔本大学.png',
+    '新南威尔士大学.webp',
+    '悉尼大学.png',
     '伦敦政治经济学院.png',
-    '双溪威拉曼大学.png',
-    '复旦大学.webp'
+    '重庆大学.webp'
   ];
 
   var sourceData = normalizeData(window.TOURNAMENT_DATA);
@@ -200,7 +184,6 @@ define(function (require, exports, module) {
       extraMatches.push({
         id: trim(match.id) || ('KO-' + (matchIndex + 1)),
         stage: trim(match.stage) || '额外场次',
-        round: Number(match.round) || (matchIndex + 1),
         home: normalizeExtraTeam(match.home),
         away: normalizeExtraTeam(match.away),
         date: trim(match.date),
@@ -354,13 +337,9 @@ define(function (require, exports, module) {
 
   function matchLabel(found) {
     if (found.isExtra) {
-      return found.match.stage + ' · 第' + found.match.round + '场';
+      return found.match.stage;
     }
     return found.group.name + ' · 第' + found.match.round + '轮';
-  }
-
-  function matchRoundLabel(found) {
-    return found.isExtra ? ('第' + found.match.round + '场') : ('第' + found.match.round + '轮');
   }
 
   function matchDateTime(match) {
@@ -811,7 +790,6 @@ define(function (require, exports, module) {
           button.className += ' is-active';
         }
 
-        var round = createEl('span', 'match-option__round', '第' + match.round + '场');
         var homeLine = createEl('span', 'match-option__team');
         homeLine.appendChild(createEl('em', '', '正方'));
         homeLine.appendChild(document.createTextNode(home.school));
@@ -820,7 +798,6 @@ define(function (require, exports, module) {
         awayLine.appendChild(createEl('em', '', '反方'));
         awayLine.appendChild(document.createTextNode(away.school));
 
-        button.appendChild(round);
         button.appendChild(homeLine);
         button.appendChild(awayLine);
 
@@ -1008,6 +985,9 @@ define(function (require, exports, module) {
     els.teamEditor.textContent = '';
     els.topicEditor.textContent = '';
     els.extraMatchEditor.textContent = '';
+    if (els.topicSection) {
+      els.topicSection.style.display = data.groups.length ? '' : 'none';
+    }
     buildLogoOptions();
     buildSchoolOptions();
 
@@ -1142,13 +1122,13 @@ define(function (require, exports, module) {
     }
 
     els.extraMatchEditor.textContent = '';
-    appendTableHeader(els.extraMatchEditor, ['阶段', '场次', '对阵', '辩题', '正方完整辩题', '反方完整辩题', '操作']);
+    appendTableHeader(els.extraMatchEditor, ['阶段', '对阵', '辩题', '正方完整辩题', '反方完整辩题', '操作']);
     var extraBody = document.createElement('tbody');
 
     if (!data.extraMatches.length) {
       var noExtraRow = document.createElement('tr');
       var noExtraCell = document.createElement('td');
-      noExtraCell.colSpan = 7;
+      noExtraCell.colSpan = 6;
       noExtraCell.className = 'editor-empty';
       noExtraCell.textContent = '暂无额外场次，可在下方新增十六强、八强、半决赛或决赛场次';
       noExtraRow.appendChild(noExtraCell);
@@ -1157,7 +1137,6 @@ define(function (require, exports, module) {
       each(data.extraMatches, function (match) {
         var tr = document.createElement('tr');
         tr.appendChild(createEl('td', 'editor-code', match.stage));
-        tr.appendChild(createEl('td', 'editor-code', '第' + match.round + '场'));
 
         var home = normalizeExtraTeam(match.home);
         var away = normalizeExtraTeam(match.away);
@@ -1273,20 +1252,6 @@ define(function (require, exports, module) {
     return 'KO-' + index;
   }
 
-  function nextExtraRound(stage) {
-    var used = {};
-    each(data.extraMatches, function (match) {
-      if (match.stage === stage) {
-        used[match.round] = true;
-      }
-    });
-    var round = 1;
-    while (used[round]) {
-      round += 1;
-    }
-    return round;
-  }
-
   function extraTeamFromForm(schoolInput, logoInput, logo2Input, combinedInput) {
     var school = trim(schoolInput.value) || '待定';
     var logo1 = trim(logoInput.value);
@@ -1315,11 +1280,9 @@ define(function (require, exports, module) {
 
     syncExtraTopics();
     var stage = trim(els.extraStage.value) || '额外场次';
-    var round = nextExtraRound(stage);
     var match = {
       id: generateExtraMatchId(),
       stage: stage,
-      round: round,
       home: extraTeamFromForm(els.extraHomeSchool, els.extraHomeLogo, els.extraHomeLogo2, els.extraHomeCombined),
       away: extraTeamFromForm(els.extraAwaySchool, els.extraAwayLogo, els.extraAwayLogo2, els.extraAwayCombined),
       topic: trim(els.extraTopic.value) || '待定辩题',
@@ -1335,7 +1298,7 @@ define(function (require, exports, module) {
     buildLogoOptions();
     buildSchoolOptions();
     buildExtraEditor();
-    showToast('已新增场次：' + stage + ' 第' + round + '场');
+    showToast('已新增场次：' + stage);
 
     els.extraHomeSchool.value = '';
     els.extraHomeLogo.value = '';
@@ -1399,19 +1362,21 @@ define(function (require, exports, module) {
     lines.push(' *');
     lines.push(' * 修改说明：');
     lines.push(' * 1. event：赛事名称、阶段。');
-    lines.push(' * 2. teams：参赛位与学校的对应关系。');
-    lines.push(' *    - code    参赛位编号，必须与 groups[].teamCodes 中的编号一致');
+    lines.push(' * 2. teams：参赛学校与校徽。小组赛结束后只保留仍在比赛中的学校。');
+    lines.push(' *    - code    编号（仅用于编辑器内标识）');
     lines.push(' *    - school  学校名称；未确定时填写 "待定"');
     lines.push(' *    - logo    单个学校的校徽文件名；没有校徽时留空 ""');
     lines.push(' *    - logos   联队的两个校徽文件名，例如 ["中国海洋大学.webp", "北京工业大学.webp"]');
-    lines.push(' * 3. groups：每个小组 3 支队伍，依次进行 1v2、2v3、3v1 三场比赛。');
+    lines.push(' * 3. groups：小组赛。小组赛结束后可清空为 groups: []。');
     lines.push(' *    - topic      辩题，正方与反方之间用 "/" 分隔');
     lines.push(' *    - proTopic   正方完整辩题；可用 \\n 或直接换行指定断行位置');
     lines.push(' *    - conTopic   反方完整辩题；可用 \\n 或直接换行指定断行位置');
     lines.push(' *    - matches[].home / away 填参赛位编号');
     lines.push(' *    - matches[].date / time 填比赛日期和时间');
-    lines.push(' * 4. extraMatches：十六强、八强、半决赛、决赛等额外场次。');
+    lines.push(' * 4. extraMatches：十六强、八强、半决赛、决赛等淘汰赛场次。');
+    lines.push(' *    - stage    阶段名称，例如 "八强"');
     lines.push(' *    - home / away 直接填写学校名称、单校徽 logo 或联队校徽 logos');
+    lines.push(' *    - 淘汰赛不记录“第几轮 / 第几场”，顺序即列表顺序');
     lines.push(' * 5. 修改保存后刷新网页即可生效。');
     lines.push(' */');
     lines.push('');
@@ -1444,42 +1409,47 @@ define(function (require, exports, module) {
     });
 
     lines.push('  ],');
-    lines.push('  groups: [');
 
-    each(value.groups, function (group, groupIndex) {
-      var groupComma = groupIndex === value.groups.length - 1 ? '' : ',';
-      var codes = [];
+    if (!value.groups.length) {
+      lines.push('  groups: [],');
+    } else {
+      lines.push('  groups: [');
 
-      each(group.teamCodes, function (code) {
-        codes.push(JSON.stringify(code));
+      each(value.groups, function (group, groupIndex) {
+        var groupComma = groupIndex === value.groups.length - 1 ? '' : ',';
+        var codes = [];
+
+        each(group.teamCodes, function (code) {
+          codes.push(JSON.stringify(code));
+        });
+
+        lines.push('    {');
+        lines.push('      id: ' + JSON.stringify(group.id) + ',');
+        lines.push('      name: ' + JSON.stringify(group.name) + ',');
+        lines.push('      topic: ' + JSON.stringify(group.topic) + ',');
+        lines.push('      proTopic: ' + JSON.stringify(group.proTopic) + ',');
+        lines.push('      conTopic: ' + JSON.stringify(group.conTopic) + ',');
+        lines.push('      teamCodes: [' + codes.join(', ') + '],');
+        lines.push('      matches: [');
+
+        each(group.matches, function (match, matchIndex) {
+          var matchComma = matchIndex === group.matches.length - 1 ? '' : ',';
+          lines.push(
+            '        { id: ' + JSON.stringify(match.id) +
+            ', round: ' + match.round +
+            ', home: ' + JSON.stringify(match.home) +
+            ', away: ' + JSON.stringify(match.away) +
+            ', date: ' + JSON.stringify(match.date || '') +
+            ', time: ' + JSON.stringify(match.time || '') + ' }' + matchComma
+          );
+        });
+
+        lines.push('      ]');
+        lines.push('    }' + groupComma);
       });
 
-      lines.push('    {');
-      lines.push('      id: ' + JSON.stringify(group.id) + ',');
-      lines.push('      name: ' + JSON.stringify(group.name) + ',');
-      lines.push('      topic: ' + JSON.stringify(group.topic) + ',');
-      lines.push('      proTopic: ' + JSON.stringify(group.proTopic) + ',');
-      lines.push('      conTopic: ' + JSON.stringify(group.conTopic) + ',');
-      lines.push('      teamCodes: [' + codes.join(', ') + '],');
-      lines.push('      matches: [');
-
-      each(group.matches, function (match, matchIndex) {
-        var matchComma = matchIndex === group.matches.length - 1 ? '' : ',';
-        lines.push(
-          '        { id: ' + JSON.stringify(match.id) +
-          ', round: ' + match.round +
-          ', home: ' + JSON.stringify(match.home) +
-          ', away: ' + JSON.stringify(match.away) +
-          ', date: ' + JSON.stringify(match.date || '') +
-          ', time: ' + JSON.stringify(match.time || '') + ' }' + matchComma
-        );
-      });
-
-      lines.push('      ]');
-      lines.push('    }' + groupComma);
-    });
-
-    lines.push('  ],');
+      lines.push('  ],');
+    }
 
     if (!value.extraMatches.length) {
       lines.push('  extraMatches: []');
@@ -1492,7 +1462,6 @@ define(function (require, exports, module) {
         lines.push(
           '    { id: ' + JSON.stringify(match.id) +
           ', stage: ' + JSON.stringify(match.stage) +
-          ', round: ' + match.round +
           ', home: ' + home +
           ', away: ' + away +
           ', date: ' + JSON.stringify(match.date || '') +
@@ -1740,7 +1709,7 @@ define(function (require, exports, module) {
         'p',
         'modal__note',
         '校徽图片请放在 assets/logo/ 目录，并在“校徽 1 / 校徽 2”中填写文件名（例如：上海交通大学.webp）。' +
-        '辩题请用“/”分隔正方与反方；在“小组赛辩题”中可以分别填写正方、反方的完整辩题（回车换行，或输入 \\n 表示换行）。' +
+        '辩题请用“/”分隔正方与反方；在“正方 / 反方完整辩题”中可以分别填写完整辩题（回车换行，或输入 \\n 表示换行）。' +
         '网页不能静默覆盖本地文件：Chrome / Edge 可点击“保存到文件”选择根目录 data.js 覆盖；' +
         '其他浏览器请点击“下载数据文件”后手动替换。'
       );
@@ -1760,6 +1729,7 @@ define(function (require, exports, module) {
       els.topicEditor.id = 'topicEditor';
       matchScroll.appendChild(els.topicEditor);
       matchSection.appendChild(matchScroll);
+      els.topicSection = matchSection;
 
       var extraSection = createEl('section', 'editor-section');
       extraSection.appendChild(createEl('h3', '', '额外场次（十六强 / 八强 / 半决赛 / 决赛）'));
