@@ -57,6 +57,61 @@ define(function(require,exports,module){
 
      setupPageNavigation();
 
+     // 评委点评页只在决赛时出现，其他阶段隐藏并跳过翻页
+     function judgeTimedStageVisible() {
+        return (window.NANYING_CURRENT_STAGE || '') === '决赛';
+     }
+
+     function syncJudgeTimedPage() {
+        var $page = $('.judge-timed-section').first();
+        if (!$page.length) {
+           return;
+        }
+
+        var pageIndex = Number($page.data('index'));
+        var visible = judgeTimedStageVisible();
+
+        $page.toggleClass('is-hidden', !visible);
+
+        if (!pageIndex) {
+           return;
+        }
+
+        $('.onepage-pagination a[data-index="' + pageIndex + '"]').parent('li').toggle(visible);
+
+        var activeIndex = Number($('.main > .container-fluid.active').data('index'));
+        if (!visible && activeIndex === pageIndex) {
+           $('.main').moveTo(pageIndex - 1);
+        }
+     }
+
+     var baseMoveDown = $.fn.moveDown;
+     $.fn.moveDown = function () {
+        var $page = $('.judge-timed-section').first();
+        if ($page.length && $page.hasClass('is-hidden')) {
+           var activeIndex = Number($('.main > .container-fluid.active').data('index'));
+           if (Number($page.data('index')) === activeIndex + 1) {
+              return false;
+           }
+        }
+        return baseMoveDown.apply(this, arguments);
+     };
+
+     var baseMoveTo = $.fn.moveTo;
+     $.fn.moveTo = function (index) {
+        var $page = $('.judge-timed-section').first();
+        if ($page.length && $page.hasClass('is-hidden') && Number($page.data('index')) === Number(index)) {
+           return false;
+        }
+        return baseMoveTo.apply(this, arguments);
+     };
+
+     window.addEventListener('nanying:matchchange', syncJudgeTimedPage);
+     $(function () {
+        syncJudgeTimedPage();
+     });
+     window.setTimeout(syncJudgeTimedPage, 0);
+
      function setupPageNavigation() {
         var $pagination = $('.onepage-pagination');
         var $sections = $('.main > .container-fluid');
@@ -832,6 +887,74 @@ define(function(require,exports,module){
         reset_btn_id: 'resetBtn7_1',
         voice_type: 0,
         time_ding_dang: [30,0]
+    });
+
+    // 评委点评：12 分钟倒计时，剩 2 分钟响 30 秒提示音，到 0 分钟响 0 秒提示音
+    var judgeTimedEl = $("#judgeTimed");
+    var judgeTimedTotal = 720;
+    var judgeTimedLeft = judgeTimedTotal;
+    var judgeTimedEndAt = 0;
+    var judgeTimedClock = null;
+    var judgeTimedWarned2 = false;
+    var judgeTimedWarned0 = false;
+
+    function judgeTimedText(total) {
+        var minute = Math.floor(total / 60);
+        var second = total % 60;
+        return (minute < 10 ? "0" + minute : minute) + " : " + (second < 10 ? "0" + second : second);
+    }
+
+    function judgeTimedRender() {
+        judgeTimedEl.html(judgeTimedText(judgeTimedLeft));
+    }
+
+    function judgeTimedTick() {
+        judgeTimedLeft = Math.max(0, Math.ceil((judgeTimedEndAt - Date.now()) / 1000));
+        judgeTimedRender();
+
+        if (!judgeTimedWarned2 && judgeTimedLeft <= 120) {
+            judgeTimedWarned2 = true;
+            $("#play1").click();
+        }
+
+        if (judgeTimedLeft <= 0) {
+            if (!judgeTimedWarned0) {
+                judgeTimedWarned0 = true;
+                $("#play2").click();
+            }
+            if (judgeTimedClock) {
+                clearInterval(judgeTimedClock);
+                judgeTimedClock = null;
+            }
+        }
+    }
+
+    $("#judgeTimedStart").on('click', function() {
+        if (judgeTimedClock || judgeTimedLeft <= 0) {
+            return;
+        }
+        judgeTimedEndAt = Date.now() + judgeTimedLeft * 1000;
+        judgeTimedClock = setInterval(judgeTimedTick, 250);
+    });
+
+    $("#judgeTimedStop").on('click', function() {
+        if (judgeTimedClock) {
+            clearInterval(judgeTimedClock);
+            judgeTimedClock = null;
+        }
+        judgeTimedLeft = Math.max(0, Math.ceil((judgeTimedEndAt - Date.now()) / 1000));
+        judgeTimedRender();
+    });
+
+    $("#judgeTimedReset").on('click', function() {
+        if (judgeTimedClock) {
+            clearInterval(judgeTimedClock);
+            judgeTimedClock = null;
+        }
+        judgeTimedLeft = judgeTimedTotal;
+        judgeTimedWarned2 = false;
+        judgeTimedWarned0 = false;
+        judgeTimedRender();
     });
 
     $("#tw1").custimer({

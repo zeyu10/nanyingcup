@@ -142,17 +142,32 @@
 }
 
 .judge-teams {
-  margin-top: 36px;
+  margin-top: 24px;
 }
 
 .judge-comment-row {
-  margin-top: 5vh;
+  margin-top: 2vh;
+}
+
+.judge-timed-row {
+  margin-top: 4vh;
+}
+
+.judge-timed-section.is-hidden {
+  display: none !important;
+}
+
+.judge-timed-time {
+  margin: 0;
+  font-family: pxbus, monospace;
+  font-size: 100px;
+  line-height: 1.1;
 }
 
 .judge-comment-title {
   margin: 0;
   color: #fff;
-  font-size: 72px;
+  font-size: 64px;
   line-height: 1.2;
   letter-spacing: 0.18em;
   text-indent: 0.18em;

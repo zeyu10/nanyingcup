@@ -680,11 +680,11 @@
 
 		<!------------------------------------------------------------ 评委点评 --------------------------------------------------------------->
 
-		<div class="container-fluid judge-comment-section" style="position: relative">
-			<div class="row text-center margin-top-sm">
-				<h1 class="event-title">········· <strong id="judgeEventName">2026 南萤杯国际华语辩论赛</strong> ·········</h1>
-				<h2 class="current-match-label" id="judgeMatchLabel"></h2>
-				<p class="current-match-topic" id="judgeMatchTopic"></p>
+		<div class="container-fluid judge-comment-section judge-timed-section" style="position: relative">
+			<div class="row text-center page-match-info">
+				<h1 class="event-title page-event-title">········· <strong class="page-event-name">2026 南萤杯国际华语辩论赛</strong> ·········</h1>
+				<h2 class="current-match-label page-match-label"></h2>
+				<p class="current-match-topic page-match-topic"></p>
 			</div>
 			<div class="row judge-teams">
 				<div class="col-lg-5">
@@ -710,6 +710,14 @@
 			<div class="row text-center judge-comment-row">
 				<div class="col-lg-12">
 					<h1 class="judge-comment-title">评委点评</h1>
+				</div>
+			</div>
+			<div class="row text-center judge-timed-row">
+				<div class="col-lg-12">
+					<h1 id="judgeTimed" class="judge-timed-time">12 : 00</h1>
+					<button id="judgeTimedStart" class="btn btn-primary btn-xs">开始</button>
+					<button id="judgeTimedStop" class="btn btn-primary btn-xs">停止</button>
+					<button id="judgeTimedReset" class="btn btn-primary btn-xs">重置</button>
 				</div>
 			</div>
 		</div>

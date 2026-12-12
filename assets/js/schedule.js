@@ -182,6 +182,7 @@ define(function (require, exports, module) {
         away: normalizeExtraTeam(match.away),
         date: trim(match.date),
         time: trim(match.time),
+        venue: trim(match.venue),
         topic: trim(match.topic) || '待定辩题',
         proTopic: trim(match.proTopic),
         conTopic: trim(match.conTopic)
@@ -590,8 +591,16 @@ define(function (require, exports, module) {
     });
   }
 
+  function broadcastStage(stage) {
+    window.NANYING_CURRENT_STAGE = stage;
+    if (typeof window.CustomEvent === 'function' && window.dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('nanying:matchchange', { detail: { stage: stage } }));
+    }
+  }
+
   function renderCurrentMatch() {
     var found = findMatch(currentMatchId);
+    broadcastStage(found ? (found.isExtra ? found.match.stage : found.group.name) : '');
     var eventName = qs('#eventName');
     var judgeEventName = qs('#judgeEventName');
     if (eventName) {
@@ -644,7 +653,10 @@ define(function (require, exports, module) {
     var info = topicInfo(found);
     setSideTopics(info);
     var dateTime = matchDateTime(found.match);
-    var labelText = matchLabel(found) + (dateTime ? ' · ' + dateTime : '');
+    var venueText = found.isExtra ? trim(found.match.venue) : '';
+    var labelText = matchLabel(found) +
+      (dateTime ? ' · ' + dateTime : '') +
+      (venueText ? ' · ' + venueText : '');
     var topicText = '辩题：' + formatBigTopic(info.topic);
 
     if (label) {
@@ -662,7 +674,7 @@ define(function (require, exports, module) {
     setTextAll('.page-match-label', labelText);
     setTextAll('.page-match-topic', topicText);
 
-    document.title = home.school + ' vs ' + away.school + ' | ' + matchLabel(found) + ' · ' + eventTitleText();
+    document.title = home.school + ' vs ' + away.school + ' | ' + labelText + ' · ' + eventTitleText();
   }
 
   function selectMatch(id, options) {
@@ -745,8 +757,10 @@ define(function (require, exports, module) {
         button.appendChild(awayLine);
 
         var dateTime = matchDateTime(match);
-        if (dateTime) {
-          button.appendChild(createEl('span', 'match-option__meta', dateTime));
+        var venue = trim(match.venue);
+        var metaText = [dateTime, venue].filter(Boolean).join(' · ');
+        if (metaText) {
+          button.appendChild(createEl('span', 'match-option__meta', metaText));
         }
 
         button.addEventListener('click', function () {
@@ -796,8 +810,10 @@ define(function (require, exports, module) {
         button.appendChild(awayLine);
 
         var dateTime = matchDateTime(match);
-        if (dateTime) {
-          button.appendChild(createEl('span', 'match-option__meta', dateTime));
+        var venue = trim(match.venue);
+        var metaText = [dateTime, venue].filter(Boolean).join(' · ');
+        if (metaText) {
+          button.appendChild(createEl('span', 'match-option__meta', metaText));
         }
 
         button.addEventListener('click', function () {
@@ -1279,6 +1295,7 @@ define(function (require, exports, module) {
       stage: stage,
       home: extraTeamFromForm(els.extraHomeSchool, els.extraHomeLogo, els.extraHomeLogo2, els.extraHomeCombined),
       away: extraTeamFromForm(els.extraAwaySchool, els.extraAwayLogo, els.extraAwayLogo2, els.extraAwayCombined),
+      venue: '',
       topic: trim(els.extraTopic.value) || '待定辩题',
       proTopic: trim(els.extraProTopic.value),
       conTopic: trim(els.extraConTopic.value)
@@ -1460,6 +1477,7 @@ define(function (require, exports, module) {
           ', away: ' + away +
           ', date: ' + JSON.stringify(match.date || '') +
           ', time: ' + JSON.stringify(match.time || '') +
+          (trim(match.venue) ? ', venue: ' + JSON.stringify(trim(match.venue)) : '') +
           ', topic: ' + JSON.stringify(match.topic) +
           ', proTopic: ' + JSON.stringify(match.proTopic || '') +
           ', conTopic: ' + JSON.stringify(match.conTopic || '') + ' }' + matchComma

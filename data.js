@@ -54,6 +54,18 @@ window.TOURNAMENT_DATA = {
       topic: "芯片竞争 / 能源布局 更影响未来国际格局",
       proTopic: "芯片竞争\n更影响未来国际格局",
       conTopic: "能源布局\n更影响未来国际格局"
+    },
+    {
+      id: "FINAL-1",
+      stage: "决赛",
+      home: { school: "墨尔本大学", logo: "墨尔本大学.png" },
+      away: { school: "台北科技大学 & 上海健康医学院", logos: ["台北科技大学.png", "上海健康医学院.webp"] },
+      date: "12月14日",
+      time: "19:00 - 22:00",
+      venue: "厦门大学马来西亚分校",
+      topic: "社会发展的进步，更应体现为 强者能够走得更远 / 弱者能够跟上脚步",
+      proTopic: "社会发展的进步，更应体现为\n强者能够走得更远",
+      conTopic: "社会发展的进步，更应体现为\n弱者能够跟上脚步"
     }
   ]
 };
