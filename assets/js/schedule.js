@@ -9,14 +9,8 @@ define(function (require, exports, module) {
   var KNOWN_LOGOS = [
     '上海交通大学.webp',
     '上海健康医学院.webp',
-    '中国海洋大学.webp',
-    '北京工业大学.webp',
-    '北京林业大学.webp',
     '台北科技大学.png',
     '墨尔本大学.png',
-    '新南威尔士大学.webp',
-    '悉尼大学.png',
-    '伦敦政治经济学院.png',
     '重庆大学.webp'
   ];
 
